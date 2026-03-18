@@ -1,0 +1,31 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model Caso {
+  id              Int      @id @default(autoincrement())
+  numeroCaso      Int      @unique
+  descripcion     String
+  fechaRegistro   DateTime @default(now())
+  fechaCompletado DateTime?
+  completado      Boolean  @default(false)
+  
+  // Relación con las acciones del caso
+  acciones        Accion[]
+}
+
+model Accion {
+  id          Int      @id @default(autoincrement())
+  tipo        String   // "personalizar_seccion", "agregar_material", "eliminar_material", "nuevo_material", "editar_material"
+  estado      String   // "SI" o "NO" para personalizar_seccion, para otros: "E" (Existente) o "P" (Personalizado)
+  orden       Int      // Para mantener el orden de las acciones
+  casoId      Int
+  caso        Caso     @relation(fields: [casoId], references: [id])
+  
+  @@unique([casoId, orden])
+}
